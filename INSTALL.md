@@ -12,8 +12,8 @@
 Run in PowerShell:
 
 ```powershell
-git clone https://github.com/hegdeadithyak/winsight.git
-cd winsight
+git clone https://github.com/hegdeadithyak/winsight-mcp.git
+cd winsight-mcp
 py -3 scripts/setup_agent.py --client codex
 ```
 

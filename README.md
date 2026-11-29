@@ -1,8 +1,10 @@
 # Winsight
 
-**Windows desktop tools for AI agents, with compact text observations and verified actions.**
+**A local MCP server for Windows desktop automation through compact text observations.**
 
-Created by **Adithya Hegde Kota**. MIT licensed.
+[![Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D6)](INSTALL.md)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)](pyproject.toml)
+[![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Winsight is a local Model Context Protocol (MCP) server. It lets an AI agent inspect and operate Windows apps through Windows UI Automation, the accessibility interface used by screen readers. Instead of identifying every button from an image, the agent receives controls it can address directly:
 
@@ -15,13 +17,13 @@ e3 text "Display is 0"
 
 After an action, Winsight returns changed elements. For longer tasks, the agent can submit several steps in one call and check the resulting UI state. Screenshots and OCR are available when an app's accessibility tree is insufficient.
 
-## Start here
+## Installation
 
 You need Windows 10/11, Python 3.10+ and an MCP client that can launch a local process. Use a normal signed-in desktop account.
 
 ```powershell
-git clone https://github.com/hegdeadithyak/winsight.git
-cd winsight
+git clone https://github.com/hegdeadithyak/winsight-mcp.git
+cd winsight-mcp
 py -3 scripts/setup_agent.py --client codex
 ```
 
@@ -55,7 +57,7 @@ Try this first:
 
 Labels depend on the app version and language. Inspect the actual controls before choosing selectors. [Usage guide](docs/usage.md).
 
-## Engineering choices
+## Features
 
 - **Contextual targets:** scope a selector within a named document or container.
 - **Stale-element recovery:** check identity and ancestor context before reusing a target.
@@ -79,4 +81,15 @@ The server runs locally, but observations returned to your AI client can be sent
 
 Report a reproducible issue using scratch data, improve client setup, or add regression coverage for an accessibility failure. [Contributing](CONTRIBUTING.md) includes development commands and reporting guidance.
 
-Source: [hegdeadithyak/winsight](https://github.com/hegdeadithyak/winsight). Licensed under [MIT](LICENSE).
+## Documentation
+
+| Guide | Contents |
+|---|---|
+| [Installation](INSTALL.md) | Requirements, client configuration, updates and troubleshooting |
+| [Agent instructions](AGENTS.md) | Setup and operating conventions for AI agents |
+| [Usage](docs/usage.md) | Observations, selectors, workflows and recovery |
+| [Architecture](docs/architecture.md) | Target identity, caching, execution and timeout handling |
+| [Privacy](docs/privacy.md) | Data flow, local traces and tool approvals |
+| [Benchmarks](docs/benchmarks.md) | Pilot results, methodology and limitations |
+
+Source: [hegdeadithyak/winsight](https://github.com/hegdeadithyak/winsight-mcp). Licensed under [MIT](LICENSE).
