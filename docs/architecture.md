@@ -1,5 +1,7 @@
 # Architecture and failure handling
 
+This page is a summary. The [system design guide](design/README.md) covers each part in depth.
+
 The MCP client starts a local Python server. The model sends tool arguments; the server resolves a target window, reads its UI Automation tree and returns a compact observation. Actions use supported accessibility patterns where possible, with physical input paths when appropriate. The application remains responsible for its own behavior.
 
 ```text

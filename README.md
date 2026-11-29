@@ -67,6 +67,13 @@ Labels depend on the app version and language. Inspect the actual controls befor
 
 [Architecture and failure handling](docs/architecture.md) explains the tradeoffs. These mechanisms reduce risk; they do not make arbitrary app actions transactional.
 
+## Design
+
+Winsight acts on what an app *is* rather than what it looks like, and counts a result only when it can confirm
+it. When something fails, the fix is a rule for every situation with the same cause, not a special case for one
+app. The [system design guide](docs/design/README.md) explains the architecture, how observation, identity,
+actions and checks work, and [the failures that shaped it](docs/design/07-by-design-not-hardcoding.md).
+
 ## Evidence and limitations
 
 Published evidence includes a GPT Calculator pilot, ten complex multi-app tasks, an earlier ten-task Claude session, engine CPU profiles and token-size measurements. Results include failures and tasks where screenshots were faster. Permissions, versions and timing methods differ between studies; actual billed token usage was unavailable. See the [task tables, token measurements and limitations](docs/benchmarks.md).
@@ -88,6 +95,7 @@ Report a reproducible issue using scratch data, improve client setup, or add reg
 | [Installation](INSTALL.md) | Requirements, client configuration, updates and troubleshooting |
 | [Agent instructions](AGENTS.md) | Setup and operating conventions for AI agents |
 | [Usage](docs/usage.md) | Observations, selectors, workflows and recovery |
+| [System design](docs/design/README.md) | The problem, architecture, observation, actions and checks, learning, safety, and design rules |
 | [Architecture](docs/architecture.md) | Target identity, caching, execution and timeout handling |
 | [Privacy](docs/privacy.md) | Data flow, local traces and tool approvals |
 | [Benchmarks](docs/benchmarks.md) | Complex tasks, pilots, token measurements and limitations |
