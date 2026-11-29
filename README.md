@@ -69,7 +69,7 @@ Labels depend on the app version and language. Inspect the actual controls befor
 
 ## Evidence and limitations
 
-A small real-desktop GPT pilot completed two Calculator tasks with both Winsight and a screenshot workflow. Winsight used two UI calls per task; the screenshot workflow used eleven. The workflows had different batching rules, and actual model token usage was unavailable. This is an early observation, not a general speed or cost claim. [Method and results](docs/benchmarks.md).
+Published evidence includes a GPT Calculator pilot, ten complex multi-app tasks, an earlier ten-task Claude session, engine CPU profiles and token-size measurements. Results include failures and tasks where screenshots were faster. Permissions, versions and timing methods differ between studies; actual billed token usage was unavailable. See the [task tables, token measurements and limitations](docs/benchmarks.md).
 
 UI Automation coverage varies. Canvas apps, games and remote desktops may need screenshots. Physical input may require foreground focus. A signed-in interactive desktop is required. Elevation and some protected windows impose additional restrictions. An already dispatched action cannot be recalled when a timeout occurs.
 
@@ -90,6 +90,6 @@ Report a reproducible issue using scratch data, improve client setup, or add reg
 | [Usage](docs/usage.md) | Observations, selectors, workflows and recovery |
 | [Architecture](docs/architecture.md) | Target identity, caching, execution and timeout handling |
 | [Privacy](docs/privacy.md) | Data flow, local traces and tool approvals |
-| [Benchmarks](docs/benchmarks.md) | Pilot results, methodology and limitations |
+| [Benchmarks](docs/benchmarks.md) | Complex tasks, pilots, token measurements and limitations |
 
 Source: [hegdeadithyak/winsight](https://github.com/hegdeadithyak/winsight-mcp). Licensed under [MIT](LICENSE).

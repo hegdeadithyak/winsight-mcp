@@ -11,6 +11,7 @@
     "README.md",
     "docs/architecture.md",
     "docs/benchmarks.md",
+    "docs/data/historical-summary.json",
     "docs/privacy.md",
     "docs/usage.md",
     "native/core/Ids.cs",

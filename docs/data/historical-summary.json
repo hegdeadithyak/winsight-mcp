@@ -1,0 +1,247 @@
+{
+  "scope": "Historical local trials, not a controlled model benchmark; content and machine identifiers omitted.",
+  "complex_tasks": [
+    {
+      "task": "budget",
+      "group": "common",
+      "arm": "winsight",
+      "status": "passed",
+      "seconds": 37.6,
+      "calls": 5,
+      "images": 0
+    },
+    {
+      "task": "replace_count",
+      "group": "common",
+      "arm": "winsight",
+      "status": "passed",
+      "seconds": 22.1,
+      "calls": 4,
+      "images": 0
+    },
+    {
+      "task": "sysinfo_report",
+      "group": "common",
+      "arm": "winsight",
+      "status": "passed",
+      "seconds": 39.7,
+      "calls": 6,
+      "images": 0
+    },
+    {
+      "task": "release_notes",
+      "group": "reach",
+      "arm": "winsight",
+      "status": "passed",
+      "seconds": 56.7,
+      "calls": 12,
+      "images": 0
+    },
+    {
+      "task": "organize",
+      "group": "reach",
+      "arm": "winsight",
+      "status": "passed",
+      "seconds": 183.1,
+      "calls": 12,
+      "images": 0
+    },
+    {
+      "task": "rename_series",
+      "group": "reach",
+      "arm": "winsight",
+      "status": "passed",
+      "seconds": 18.7,
+      "calls": 1,
+      "images": 0
+    },
+    {
+      "task": "pid_end",
+      "group": "reach",
+      "arm": "winsight",
+      "status": "passed",
+      "seconds": 42.1,
+      "calls": 6,
+      "images": 0
+    },
+    {
+      "task": "form_edit",
+      "group": "reach",
+      "arm": "winsight",
+      "status": "passed",
+      "seconds": 15.2,
+      "calls": 1,
+      "images": 0
+    },
+    {
+      "task": "line_counts",
+      "group": "reach",
+      "arm": "winsight",
+      "status": "passed",
+      "seconds": 119.3,
+      "calls": 21,
+      "images": 0
+    },
+    {
+      "task": "calc_folders",
+      "group": "reach",
+      "arm": "winsight",
+      "status": "passed",
+      "seconds": 107.1,
+      "calls": 11,
+      "images": 0
+    },
+    {
+      "task": "budget",
+      "group": "common",
+      "arm": "screenshot",
+      "status": "passed",
+      "seconds": 34.7,
+      "calls": 4,
+      "images": 7
+    },
+    {
+      "task": "replace_count",
+      "group": "common",
+      "arm": "screenshot",
+      "status": "passed",
+      "seconds": 56.1,
+      "calls": 9,
+      "images": 10
+    },
+    {
+      "task": "sysinfo_report",
+      "group": "common",
+      "arm": "screenshot",
+      "status": "passed",
+      "seconds": 21.4,
+      "calls": 3,
+      "images": 3
+    },
+    {
+      "task": "release_notes",
+      "group": "reach",
+      "arm": "screenshot",
+      "status": "passed",
+      "seconds": 53.5,
+      "calls": 3,
+      "images": 7
+    },
+    {
+      "task": "organize",
+      "group": "reach",
+      "arm": "screenshot",
+      "status": "blocked",
+      "seconds": 11.1,
+      "calls": 0,
+      "images": 0
+    },
+    {
+      "task": "rename_series",
+      "group": "reach",
+      "arm": "screenshot",
+      "status": "blocked",
+      "seconds": 3.9,
+      "calls": 0,
+      "images": 0
+    },
+    {
+      "task": "pid_end",
+      "group": "reach",
+      "arm": "screenshot",
+      "status": "blocked",
+      "seconds": 14.3,
+      "calls": 3,
+      "images": 3
+    },
+    {
+      "task": "form_edit",
+      "group": "reach",
+      "arm": "screenshot",
+      "status": "blocked",
+      "seconds": 4.5,
+      "calls": 0,
+      "images": 0
+    },
+    {
+      "task": "line_counts",
+      "group": "reach",
+      "arm": "screenshot",
+      "status": "passed",
+      "seconds": 97.2,
+      "calls": 8,
+      "images": 12
+    },
+    {
+      "task": "calc_folders",
+      "group": "reach",
+      "arm": "screenshot",
+      "status": "blocked",
+      "seconds": 6.4,
+      "calls": 0,
+      "images": 0
+    }
+  ],
+  "messaging_text_token_proxy": {
+    "tokenizer": "o200k_base",
+    "billed_usage": false,
+    "tool_arguments_model_output": 230,
+    "tool_replies_model_input": 5330,
+    "unique_text_total": 5560,
+    "tool_definitions": 1957,
+    "server_instructions": 93,
+    "winsight_skill": 3442,
+    "calls": [
+      {
+        "tool": "list_windows",
+        "arguments_tokens": 10,
+        "reply_text_tokens": 185
+      },
+      {
+        "tool": "snapshot",
+        "arguments_tokens": 12,
+        "reply_text_tokens": 2199
+      },
+      {
+        "tool": "run",
+        "arguments_tokens": 25,
+        "reply_text_tokens": 399
+      },
+      {
+        "tool": "window",
+        "arguments_tokens": 16,
+        "reply_text_tokens": 409
+      },
+      {
+        "tool": "run",
+        "arguments_tokens": 35,
+        "reply_text_tokens": 175
+      },
+      {
+        "tool": "find",
+        "arguments_tokens": 16,
+        "reply_text_tokens": 107
+      },
+      {
+        "tool": "key",
+        "arguments_tokens": 16,
+        "reply_text_tokens": 287
+      },
+      {
+        "tool": "run",
+        "arguments_tokens": 60,
+        "reply_text_tokens": 1024
+      },
+      {
+        "tool": "find",
+        "arguments_tokens": 21,
+        "reply_text_tokens": 545
+      },
+      {
+        "tool": "screenshot",
+        "arguments_tokens": 19,
+        "reply_text_tokens": 0
+      }
+    ]
+  }
+}
