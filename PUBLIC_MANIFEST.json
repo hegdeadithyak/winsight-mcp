@@ -3,6 +3,7 @@
   "files": [
     ".github/ISSUE_TEMPLATE/bug_report.md",
     ".github/pull_request_template.md",
+    ".github/workflows/pages.yml",
     ".github/workflows/release.yml",
     ".gitignore",
     ".mcpbignore",
@@ -40,6 +41,7 @@
     "native/core/uiaccess.manifest",
     "native/core/winsight-core.csproj",
     "pyproject.toml",
+    "scripts/build_site.py",
     "scripts/download_counts.py",
     "scripts/release_bundle.py",
     "scripts/setup_agent.py",

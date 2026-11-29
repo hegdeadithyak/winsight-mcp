@@ -47,4 +47,6 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "src/winsight/ocr.py" = ["E501"]  # an embedded PowerShell script, kept as PowerShell lays it out
 "docs/knowledge-base/_build/*.py" = ["E501"]  # embedded CSS, HTML and page text, kept as written
+"docs/public/site/build_site.py" = ["E501"]  # the website's embedded HTML and CSS template
+"scripts/build_site.py" = ["E501"]  # the same file, at its path in the public tree
 "bench/hard_bench.py" = ["E501"]  # task prompts and an embedded HTML form, kept as the agent reads them
