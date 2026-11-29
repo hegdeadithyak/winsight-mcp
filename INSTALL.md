@@ -25,6 +25,10 @@ Merge the printed server entry into your existing client configuration. Back up 
 
 Verify through the client by asking for `list_windows`, then a read-only `snapshot` of a chosen app. A successful doctor check alone does not prove that the client is connected.
 
+## Install the bundle
+
+Each release attaches an MCPB bundle (`winsight-mcp-<version>.mcpb`), also listed in the MCP Registry as `io.github.hegdeadithyak/winsight-mcp`. A client that installs MCPB bundles starts it with `uv run`, so [uv](https://docs.astral.sh/uv/) must be on your PATH. uv installs the Python dependencies the first time, which can take a few seconds. The bundle does not include the optional native core for administrator windows.
+
 ## Manual installation
 
 From the checkout:

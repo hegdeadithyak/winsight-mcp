@@ -1,0 +1,18 @@
+# The bundle carries only what runs the server: pyproject.toml, src/, the manifest, README and LICENSE.
+# uv installs the Python dependencies from pyproject.toml on the user's machine.
+.github/
+.venv/
+bench/
+build/
+dist/
+docs/
+native/
+scripts/
+skills/
+tests/
+server.json
+PUBLIC_MANIFEST.json
+**/__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/

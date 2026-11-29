@@ -1,0 +1,38 @@
+{
+  "manifest_version": "0.4",
+  "name": "winsight-mcp",
+  "display_name": "Winsight",
+  "version": "0.2.0",
+  "description": "Operate Windows desktop apps through compact UI Automation element lists instead of screenshots.",
+  "long_description": "Winsight is a local MCP server for Windows 10 and 11. It reads apps through UI Automation, returns compact element lists, runs multi-step flows with checks on their outcome, and acts as the signed-in user. It runs on your machine; tool output goes to your MCP client and its model provider. The optional native core for administrator windows is not part of this bundle; see INSTALL.md.",
+  "author": {
+    "name": "Adithya Hegde Kota",
+    "url": "https://github.com/hegdeadithyak"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hegdeadithyak/winsight-mcp"
+  },
+  "homepage": "https://github.com/hegdeadithyak/winsight-mcp",
+  "documentation": "https://github.com/hegdeadithyak/winsight-mcp/blob/main/docs/usage.md",
+  "support": "https://github.com/hegdeadithyak/winsight-mcp/issues",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/winsight/__main__.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "winsight"]
+    }
+  },
+  "compatibility": {
+    "platforms": ["win32"],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "keywords": ["windows", "desktop", "ui-automation", "accessibility", "automation"],
+  "license": "MIT",
+  "privacy_policies": [
+    "https://github.com/hegdeadithyak/winsight-mcp/blob/main/docs/privacy.md"
+  ]
+}

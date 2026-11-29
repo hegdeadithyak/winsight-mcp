@@ -17,4 +17,10 @@ Useful first contributions: reproduce an accessibility issue in a scratch app, i
 
 Benchmarks must record the model, task, tool permissions, order, failures and verification method. Distinguish measured API tokens from estimates, and separate policy blocks from task failures. Start with [the GPT pilot](docs/benchmarks.md) and its limitations. Desktop benchmarks need an interactive session and may send input; they are separate from unit tests.
 
+## Releases
+
+A release is a tag. Set the same version in `pyproject.toml`, `manifest.json` and `server.json` (`py -3 scripts/release_bundle.py --check` confirms they agree), commit, then push a tag such as `v0.2.0`. The release workflow packs the MCPB bundle, attaches it to a GitHub release, writes the bundle's URL and SHA-256 into `server.json`, and publishes that entry to the MCP Registry as `io.github.hegdeadithyak/winsight-mcp`. The bundle installs its Python dependencies with uv on the user's machine. It does not include the optional native core for administrator windows.
+
+`py -3 scripts/download_counts.py` shows how often each bundle was downloaded. These are GitHub's aggregate counts of downloads, not of users. Winsight has no telemetry.
+
 Contributions use the repository's MIT license. Be respectful, keep feedback about the work, and help others reproduce your findings.
