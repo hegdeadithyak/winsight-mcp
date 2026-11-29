@@ -3,8 +3,9 @@
     python scripts/release_bundle.py            # check versions, pack, hash, update server.json
     python scripts/release_bundle.py --check    # only check that the versions agree
 
-The version lives in three files: pyproject.toml (the Python package), manifest.json (the bundle) and
-server.json (the MCP Registry entry). They must agree, or a client could install a bundle whose
+The version lives in four files: pyproject.toml (the Python package), src/winsight/__init__.py (what the
+server reports to clients), manifest.json (the bundle) and server.json (the MCP Registry entry). They must
+agree, or a client could install a bundle whose
 registry entry describes another version. Packing needs the mcpb CLI (npm install -g @anthropic-ai/mcpb).
 
 Output: dist/winsight-mcp-<version>.mcpb, and server.json with that release's download URL and the
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -30,12 +32,15 @@ REPO = "https://github.com/hegdeadithyak/winsight-mcp"
 
 
 def versions() -> dict[str, str]:
-    """The version each of the three files declares."""
+    """The version each file declares."""
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     server = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
+    init = (ROOT / "src/winsight/__init__.py").read_text(encoding="utf-8")
+    reported = re.search(r'__version__\s*=\s*"([^"]+)"', init)
     found = {
         "pyproject.toml": pyproject["project"]["version"],
+        "src/winsight/__init__.py (what the server reports)": reported.group(1) if reported else "missing",
         "manifest.json": manifest["version"],
         "server.json": server["version"],
     }
