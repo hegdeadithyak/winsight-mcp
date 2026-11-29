@@ -1,0 +1,334 @@
+{
+  "kind": "assumption-based sensitivity scenarios, not measured task tokens or confidence bounds",
+  "billed_usage": false,
+  "assumptions": {
+    "reply_tokens_per_reported_winsight_call": [
+      107,
+      592,
+      2199
+    ],
+    "argument_tokens_per_reported_winsight_call": [
+      10,
+      23,
+      60
+    ],
+    "legacy_image_proxy_per_reported_image": [
+      900,
+      1250,
+      1600
+    ],
+    "every_reported_winsight_call_assumed_to_return_one_text_observation": true,
+    "excluded": [
+      "prompts",
+      "schemas",
+      "skill",
+      "history replay",
+      "reasoning",
+      "final answers",
+      "wrapper code",
+      "screenshot text replies and arguments"
+    ]
+  },
+  "rows": [
+    {
+      "task": "budget",
+      "arm": "winsight",
+      "status": "passed",
+      "calls": 5,
+      "images": 0,
+      "scenario": {
+        "reply_text_input_proxy": {
+          "low": 535,
+          "middle": 2960,
+          "high": 10995
+        },
+        "argument_output_proxy": {
+          "low": 50,
+          "middle": 115,
+          "high": 300
+        }
+      }
+    },
+    {
+      "task": "replace_count",
+      "arm": "winsight",
+      "status": "passed",
+      "calls": 4,
+      "images": 0,
+      "scenario": {
+        "reply_text_input_proxy": {
+          "low": 428,
+          "middle": 2368,
+          "high": 8796
+        },
+        "argument_output_proxy": {
+          "low": 40,
+          "middle": 92,
+          "high": 240
+        }
+      }
+    },
+    {
+      "task": "sysinfo_report",
+      "arm": "winsight",
+      "status": "passed",
+      "calls": 6,
+      "images": 0,
+      "scenario": {
+        "reply_text_input_proxy": {
+          "low": 642,
+          "middle": 3552,
+          "high": 13194
+        },
+        "argument_output_proxy": {
+          "low": 60,
+          "middle": 138,
+          "high": 360
+        }
+      }
+    },
+    {
+      "task": "release_notes",
+      "arm": "winsight",
+      "status": "passed",
+      "calls": 12,
+      "images": 0,
+      "scenario": {
+        "reply_text_input_proxy": {
+          "low": 1284,
+          "middle": 7104,
+          "high": 26388
+        },
+        "argument_output_proxy": {
+          "low": 120,
+          "middle": 276,
+          "high": 720
+        }
+      }
+    },
+    {
+      "task": "organize",
+      "arm": "winsight",
+      "status": "passed",
+      "calls": 12,
+      "images": 0,
+      "scenario": {
+        "reply_text_input_proxy": {
+          "low": 1284,
+          "middle": 7104,
+          "high": 26388
+        },
+        "argument_output_proxy": {
+          "low": 120,
+          "middle": 276,
+          "high": 720
+        }
+      }
+    },
+    {
+      "task": "rename_series",
+      "arm": "winsight",
+      "status": "passed",
+      "calls": 1,
+      "images": 0,
+      "scenario": {
+        "reply_text_input_proxy": {
+          "low": 107,
+          "middle": 592,
+          "high": 2199
+        },
+        "argument_output_proxy": {
+          "low": 10,
+          "middle": 23,
+          "high": 60
+        }
+      }
+    },
+    {
+      "task": "pid_end",
+      "arm": "winsight",
+      "status": "passed",
+      "calls": 6,
+      "images": 0,
+      "scenario": {
+        "reply_text_input_proxy": {
+          "low": 642,
+          "middle": 3552,
+          "high": 13194
+        },
+        "argument_output_proxy": {
+          "low": 60,
+          "middle": 138,
+          "high": 360
+        }
+      }
+    },
+    {
+      "task": "form_edit",
+      "arm": "winsight",
+      "status": "passed",
+      "calls": 1,
+      "images": 0,
+      "scenario": {
+        "reply_text_input_proxy": {
+          "low": 107,
+          "middle": 592,
+          "high": 2199
+        },
+        "argument_output_proxy": {
+          "low": 10,
+          "middle": 23,
+          "high": 60
+        }
+      }
+    },
+    {
+      "task": "line_counts",
+      "arm": "winsight",
+      "status": "passed",
+      "calls": 21,
+      "images": 0,
+      "scenario": {
+        "reply_text_input_proxy": {
+          "low": 2247,
+          "middle": 12432,
+          "high": 46179
+        },
+        "argument_output_proxy": {
+          "low": 210,
+          "middle": 483,
+          "high": 1260
+        }
+      }
+    },
+    {
+      "task": "calc_folders",
+      "arm": "winsight",
+      "status": "passed",
+      "calls": 11,
+      "images": 0,
+      "scenario": {
+        "reply_text_input_proxy": {
+          "low": 1177,
+          "middle": 6512,
+          "high": 24189
+        },
+        "argument_output_proxy": {
+          "low": 110,
+          "middle": 253,
+          "high": 660
+        }
+      }
+    },
+    {
+      "task": "budget",
+      "arm": "screenshot",
+      "status": "passed",
+      "calls": 4,
+      "images": 7,
+      "scenario": {
+        "image_input_proxy": {
+          "low": 6300,
+          "middle": 8750,
+          "high": 11200
+        }
+      }
+    },
+    {
+      "task": "replace_count",
+      "arm": "screenshot",
+      "status": "passed",
+      "calls": 9,
+      "images": 10,
+      "scenario": {
+        "image_input_proxy": {
+          "low": 9000,
+          "middle": 12500,
+          "high": 16000
+        }
+      }
+    },
+    {
+      "task": "sysinfo_report",
+      "arm": "screenshot",
+      "status": "passed",
+      "calls": 3,
+      "images": 3,
+      "scenario": {
+        "image_input_proxy": {
+          "low": 2700,
+          "middle": 3750,
+          "high": 4800
+        }
+      }
+    },
+    {
+      "task": "release_notes",
+      "arm": "screenshot",
+      "status": "passed",
+      "calls": 3,
+      "images": 7,
+      "scenario": {
+        "image_input_proxy": {
+          "low": 6300,
+          "middle": 8750,
+          "high": 11200
+        }
+      }
+    },
+    {
+      "task": "organize",
+      "arm": "screenshot",
+      "status": "blocked",
+      "calls": 0,
+      "images": 0,
+      "scenario": null
+    },
+    {
+      "task": "rename_series",
+      "arm": "screenshot",
+      "status": "blocked",
+      "calls": 0,
+      "images": 0,
+      "scenario": null
+    },
+    {
+      "task": "pid_end",
+      "arm": "screenshot",
+      "status": "blocked",
+      "calls": 3,
+      "images": 3,
+      "scenario": null
+    },
+    {
+      "task": "form_edit",
+      "arm": "screenshot",
+      "status": "blocked",
+      "calls": 0,
+      "images": 0,
+      "scenario": null
+    },
+    {
+      "task": "line_counts",
+      "arm": "screenshot",
+      "status": "passed",
+      "calls": 8,
+      "images": 12,
+      "scenario": {
+        "image_input_proxy": {
+          "low": 10800,
+          "middle": 15000,
+          "high": 19200
+        }
+      }
+    },
+    {
+      "task": "calc_folders",
+      "arm": "screenshot",
+      "status": "blocked",
+      "calls": 0,
+      "images": 0,
+      "scenario": null
+    }
+  ]
+}

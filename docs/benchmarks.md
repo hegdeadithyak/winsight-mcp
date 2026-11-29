@@ -130,6 +130,44 @@ Different rows describe different revisions and cannot be combined into one redu
 
 The survey measured different live windows, not equivalent semantic information or end-to-end tasks. Dense trees exceeded the image estimate. Change reports and batching must be evaluated separately from the size of one full snapshot. No actual billed input/output or dollar totals are available for any of the historical chat runs above; per-task complex-workflow token figures cannot be reconstructed from call counts alone.
 
+## Modeled per-task token budgets
+
+The complex-task logs retained agent-tallied calls and images, not the observation payloads or full model exchanges. **The following numbers are sensitivity scenarios, not reconstructed token measurements, statistical confidence intervals, or model bills. Actual usage may fall outside these ranges.**
+
+Assumptions are explicit and adjustable:
+
+- Winsight reply text: **107 / 592 / 2,199 tokens per reported call** (low / middle / high). The low and high are the observed extremes among nine non-image replies in the separate messaging sample; the middle is its mean rounded from 5,330 / 9. That sample is not representative of every task or app.
+- Winsight argument text: **10 / 23 / 60 tokens per reported call**, based on the minimum, mean and maximum in the ten-call sample. This is only the tool-argument component of model output.
+- Screenshot images: **900 / 1,250 / 1,600 legacy image-proxy units per reported image**, a rounded sensitivity range around the earlier window survey. This is not a verified GPT/Claude image tokenizer or current billing formula; crops and resolution can change the result substantially.
+- Every reported Winsight call is assumed to yield one text observation. The tallies also include retries, setup or cleanup calls that may not return an observation, and a batched call can contain many actions. This simplification can overestimate or underestimate task input. There is no inferred one-to-one mapping between calls, actions and model turns.
+
+Each cell is **middle (low-high)**, rounded to 0.1k; `k` means 1,000. The columns cover different payload components and should not be divided to advertise token or dollar savings.
+
+| Complex task | Winsight reply-text input proxy | Winsight argument-output proxy | Screenshot image-input proxy |
+|---|---:|---:|---:|
+| Budget report | 3.0k (0.5-11.0k) | 115 (50-300) | 8.8k (6.3-11.2k) |
+| 54 replacements | 2.4k (0.4-8.8k) | 92 (40-240) | 12.5k (9.0-16.0k) |
+| System report | 3.6k (0.6-13.2k) | 138 (60-360) | 3.8k (2.7-4.8k) |
+| Release notes | 7.1k (1.3-26.4k) | 276 (120-720) | 8.8k (6.3-11.2k) |
+| Organize files | 7.1k (1.3-26.4k) | 276 (120-720) | Blocked; no completed-task estimate |
+| Rename image series | 0.6k (0.1-2.2k) | 23 (10-60) | Blocked; no completed-task estimate |
+| Scratch process control | 3.6k (0.6-13.2k) | 138 (60-360) | Blocked; no completed-task estimate |
+| Local form twice | 0.6k (0.1-2.2k) | 23 (10-60) | Blocked; no completed-task estimate |
+| Four-file line counts | 12.4k (2.2-46.2k) | 483 (210-1260) | 15.0k (10.8-19.2k) |
+| Calculated folder names | 6.5k (1.2-24.2k) | 253 (110-660) | Blocked; no completed-task estimate |
+
+For the three tasks permitted in both arms, these assumptions yield 8,880 Winsight reply-text proxy tokens (1,605-32,985), plus 345 argument-output proxy tokens (150-900). The screenshot arm's 20 images yield 25,000 legacy image-proxy units (18,000-32,000). **These are assumption-driven payload budgets, not an apples-to-apples token saving.**
+
+Excluded from every task total: user/system prompts, tool schemas, the skill, history replay, reasoning, full final answers and wrapper code. Screenshot text replies and tool arguments are also unavailable. Consequently we cannot estimate full model input/output or dollars from these artifacts. The earlier ten-task session has insufficient per-task image/call data for a comparable table; its missing values remain unknown.
+
+The exact arithmetic and assumptions are in [token-scenarios.json](data/token-scenarios.json). Recalculate without model API calls or desktop input:
+
+```powershell
+python bench/estimate_tokens.py --output token-scenarios.json
+```
+
+For a different scenario, adjust `--reply-low`, `--reply-mid`, `--reply-high`, `--image-low`, `--image-mid` and `--image-high`. A real token benchmark must instead retain sanitized per-turn payloads, image dimensions/detail settings and model-reported usage.
+
 ## Engine CPU profile
 
 Historical alternating in-process samples on a synthetic 2,101-node tree, 100 samples per operation, compared engine revisions before and after the reliability work. These measure Python work, not UIA transport or AI latency.
