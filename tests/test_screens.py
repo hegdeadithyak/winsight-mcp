@@ -11,7 +11,7 @@ CHAT = [
     'button "Attach"',
     'edit "Type a message"',
     'button "Voice message"',
-    'dataitem "Amma 21:36 Video call"',
+    'dataitem "Alex 21:36 Video call"',
     'text "Today"',
     'button "Search"',
 ]
@@ -36,13 +36,13 @@ class ScreenIdentityTest(unittest.TestCase):
             structural(nav),
             ['button "Settings"', 'listitem "Graphing"', 'listitem "Scientific"', 'listitem "Standard"'],
         )
-        chats = ['dataitem "Amma 21:36"', 'dataitem "Roblox 12:53"', 'button "New chat"']
+        chats = ['dataitem "Alex 21:36"', 'dataitem "Team 12:53"', 'button "New chat"']
         self.assertEqual(structural(chats), ['button "New chat"'])  # times: content, left out
         files = ['listitem "friday.png"', 'listitem "notes"', 'button "Copy"']
         self.assertEqual(structural(files), ['button "Copy"'])  # file names: content, left out
 
     def test_a_row_is_stored_generically(self):
-        self.assertEqual(action_key("click", "dataitem", "Amma 21:36 Video call"), "click dataitem (a row)")
+        self.assertEqual(action_key("click", "dataitem", "Alex 21:36 Video call"), "click dataitem (a row)")
         self.assertEqual(action_key("click", "button", "Attach"), 'click button "Attach"')
 
     def test_similar_screens_are_one_node(self):
@@ -100,7 +100,7 @@ class RedactionTest(unittest.TestCase):
         self.assertEqual(recorded_label("text", "Hey, are we still on for dinner at 8?"), "(content)")
         self.assertEqual(recorded_label("hyperlink", "Re: your invoice from Acme, due 12/01"), "(content)")
         self.assertEqual(recorded_label("hyperlink", "Settings"), "Settings")
-        self.assertEqual(recorded_label("dataitem", "Amma 21:36 Video call"), "(a row)")
+        self.assertEqual(recorded_label("dataitem", "Alex 21:36 Video call"), "(a row)")
         self.assertEqual(
             recorded_label("button", "Contact info +00 00000 00000 (You)"), "Contact info # (You)"
         )

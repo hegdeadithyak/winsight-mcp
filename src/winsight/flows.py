@@ -1267,8 +1267,12 @@ class Flows:
         kb = next((k for k in b if k in acts), None)
         if ka is None or ka != kb or ka not in ELEMENT_ACTIONS:
             return False
-        return str(parse_selector(str(a[ka]))) == str(parse_selector(str(b[kb]))) and all(
-            a.get(k) == b.get(k) for k in ("value", "window", "within")
+        # A handler step with no window of its own runs in the window of the step it interrupted.
+        same_window = b.get("window") in (None, a.get("window"))
+        return (
+            str(parse_selector(str(a[ka]))) == str(parse_selector(str(b[kb])))
+            and same_window
+            and all(a.get(k) == b.get(k) for k in ("value", "within"))
         )
 
     def _expect_baseline(self, step: dict, wspec: str | None) -> int | None:

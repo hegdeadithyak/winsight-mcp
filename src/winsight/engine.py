@@ -811,6 +811,26 @@ CONTAINERS = {
     "calendar",
 }
 SKIP = {"scrollbar", "thumb", "separator", "titlebar", "tooltip"}
+
+# Roles whose name is what they are: a button that changes from "OK" to "Close Tab" is another button.
+# (A text or an edit changes its name or value as it updates and stays the same element.)
+_NAMED_IDENTITY = {
+    "button",
+    "menuitem",
+    "tabitem",
+    "listitem",
+    "treeitem",
+    "hyperlink",
+    "checkbox",
+    "radiobutton",
+}
+
+
+def _empty(rect) -> bool:
+    """Has the element no area on screen (hidden, not merely scrolled away)?"""
+    return not rect or rect[2] <= rect[0] or rect[3] <= rect[1]
+
+
 # Landmarks that hold page furniture rather than content. A long one is shortened to
 # its first COLLAPSE_KEEP entries; snapshot(root=...) shows it whole.
 COLLAPSIBLE = {"navigation", "banner", "content information", "complementary"}
@@ -1791,6 +1811,18 @@ class Engine:
     _DIALOG_LINE = re.compile(r'^(e\d+) (window|dialog) "([^"]*)"')
     _BUTTON_LINE = re.compile(r'^(e\d+) button "([^"]{1,30})"')
 
+    def _showing(self, eid: str) -> bool:
+        """Is this element on screen right now, with an area? Unknown counts as showing, so a real
+        dialog is never hidden from the agent by a failed check."""
+        e = self.reg.entries.get(eid)
+        if e is None:
+            return True
+        try:
+            now = refresh(e.el)
+        except Exception:  # noqa: BLE001
+            return True
+        return now is not None and now.visible and not _empty(now.rect)
+
     def blockers(self, v: View) -> list[str]:
         """What stands between the agent and the window: dialogs and pop-up windows it owns, and
         dialogs drawn inside it (web apps' "Discard selection?"). Each with its buttons."""
@@ -1802,10 +1834,17 @@ class Engine:
         for h, title in owned.items():
             if h != hwnd and title and user32.GetWindow(h, GW_OWNER) == hwnd and user32.IsWindowVisible(h):
                 out.append(f"window {self.reg.wid(h)} {_q(title, 50)} (snapshot {self.reg.wid(h)})")
+        title = _window_text(hwnd) if user32.IsWindow(hwnd) else ""
         for i, ln in enumerate(v.lines):
             m = self._DIALOG_LINE.match(ln.text.strip())
-            if not m or ln.depth == 0 and i == 0 and m.group(3) == _window_text(hwnd):
+            if not m or ln.depth == 0 and i == 0 and m.group(3) == title:
                 continue
+            if m.group(2) == "window" and m.group(3) == title:
+                # The app's own content window, named like the app (Settings, Calculator: an inner window
+                # inside the ApplicationFrameHost frame). A dialog has its own title.
+                continue
+            if not self._showing(m.group(1)):
+                continue  # a dialog that closed but whose element the app keeps around, hidden
             buttons = []
             for later in v.lines[i + 1 : i + 25]:
                 if later.depth <= ln.depth:
@@ -2038,7 +2077,10 @@ class Engine:
         """A window can close between the IsWindow check and the read: that is 'gone', not an error."""
         try:
             return self.view(hwnd)
-        except WinsightError:
+        except (
+            WinsightError,
+            comtypes.COMError,
+        ):  # UI Automation raises COMError for a window that just closed
             if user32.IsWindow(hwnd):
                 raise
             return None
@@ -2155,8 +2197,24 @@ class Engine:
             raise WinsightError("Empty element id.")
         e = self.reg.entry(eid)
         live = refresh(e.el)
+        # Some frameworks (WinUI) recycle an element object for different controls: a dialog's "OK"
+        # becomes a tab's "Close Tab" under the same runtime id. A named element whose name changed
+        # is therefore a different control, never the one the id was given for.
+        renamed = (
+            live is not None
+            and bool(e.rid)
+            and tuple(live.rid or ()) == tuple(e.rid)
+            and bool(e.name)
+            and live.name != e.name
+            and e.role in _NAMED_IDENTITY
+        )
+        # A tabbed app keeps each tab's editor alive but hidden (no size): the visible tab's twin is
+        # the one meant. A scrolled-out element keeps its size, so it is not mistaken for one.
+        hidden = live is not None and not live.visible and _empty(live.rect)
         if (
             live is not None
+            and not renamed
+            and not hidden
             and live.role == e.role
             and (tuple(live.rid or ()) == tuple(e.rid or ()) if e.rid else live.name == e.name)
         ):
@@ -2178,6 +2236,17 @@ class Engine:
             ]
             if len(twins) == 1:
                 return self.reg.rebind(eid, twins[0], e.hwnd)
+        if renamed:
+            raise WinsightError(
+                f"{eid} was {e.role} {_q(e.name, 40)}, but that element is now {live.role} "
+                f"{_q(live.name, 40)}: the app reused it for another control, so nothing was done. "
+                "Take a new snapshot."
+            )
+        if hidden:
+            raise WinsightError(
+                f"{eid} is hidden now (another tab or page is showing), so nothing was done. Take a new "
+                "snapshot for the element that is showing."
+            )
         raise WinsightError(
             f"{eid} is stale (that element no longer exists). Take a new snapshot, "
             "or use run() with a role/name selector, which survives re-renders."
@@ -2356,8 +2425,16 @@ class Engine:
             raise WinsightError(f"Invoke failed: {err[0]}")
 
     @staticmethod
-    def _in_combo(c) -> bool:
-        """Is this field (or its parent) a combo box?"""
+    def _in_combo(c, e: Entry | None = None) -> bool:
+        """Is this field (or its parent) a combo box? Decided from winsight's own tree where it can be:
+        the element's role and its nearest named ancestor work the same through UI Automation and the
+        native core (whose controls don't offer UI Automation's parent walk)."""
+        if e is not None:
+            if e.role == "combobox":
+                return True
+            ctx = getattr(e, "context", None) or ()
+            if ctx and ctx[0][0] == "combobox":
+                return True
         try:
             if c.ControlTypeName == "ComboBoxControl":
                 return True
@@ -2398,7 +2475,25 @@ class Engine:
                 web = (c.FrameworkId or "").lower() == "chrome"
             except Exception:
                 web = False
-            if "invoke" in e.pats:
+            item = (
+                e.role in ("listitem", "treeitem", "dataitem") and "select" in e.pats and "invoke" in e.pats
+            )
+            if item and not web:
+                # An item's Invoke is its default action, which is often what a double click does: File
+                # Explorer opens the file. A click must do what a real single click does there (select and
+                # focus in Explorer, launch in a Start-menu result), so it is a real click. If the item
+                # can't be clicked on screen, it is selected and focused, never opened.
+                try:
+                    self._physical_click(e)
+                    how = "mouse-clicked (an item's Invoke would open it)"
+                except WinsightError:
+                    execution.dispatch(c.GetPattern(PID.SelectionItemPattern).Select, waitTime=0)
+                    try:
+                        execution.dispatch(c.SetFocus)
+                    except comtypes.COMError:
+                        pass  # selection is what was asked; focus helps the keys that follow
+                    how = "selected (not on screen to click)"
+            elif "invoke" in e.pats:
                 try:
                     self._invoke_nonblocking(c)
                     how = "invoked"
@@ -2504,17 +2599,26 @@ class Engine:
                 web = (c.FrameworkId or "").lower() == "chrome"
             except Exception:
                 web = False
-            if p is not None and not p.IsReadOnly and not web:
+            # A field inside a combo box (a Save or Open dialog's file name) tells its owner about edits only
+            # when they are typed: a programmatic value shows in the box and reads back as set, and the
+            # dialog then acts on its old name. Such a field is typed, like web content.
+            if p is not None and not p.IsReadOnly and not web and not self._in_combo(c, e):
                 execution.dispatch(p.SetValue, value, waitTime=0)
                 time.sleep(0.05)
                 verified = _norm(p.Value) == _norm(value) or e.password
                 how = "set via ValuePattern, verified" if verified else how
             if not verified:
-                self.activate(top)
-                execution.dispatch(c.SetFocus)
+                self.require_front(top)
+                _take_focus(c)
                 _press(top, "ctrl+a")
-                _type(top, value)
-                how = "typed (select-all + type)"
+                _type_lines(top, value)
+                shown = None if e.password else _field_text(c)
+                if shown is not None and _norm(shown) != _norm(value):
+                    raise WinsightError(
+                        f"typed into {e.eid}, but the field shows {_q(shown, 80)}, not the value. Check it "
+                        "before retrying."
+                    )
+                how = "typed (select-all + type)" + (", verified" if shown is not None else "")
         elif action == "type":
             if value is None:
                 raise WinsightError("type needs a value.")
