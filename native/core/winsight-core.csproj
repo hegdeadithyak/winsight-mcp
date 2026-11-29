@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- winsight-core: the native half of winsight. It reads and drives windows, including ELEVATED ones when built
+       with -p:UiAccess=true, signed, and installed under Program Files. The Python server talks to it over a named
+       pipe (docs/native-core.md). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType> <!-- no console window: it's a background helper -->
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Winsight.Core</RootNamespace>
+    <AssemblyName>winsight-core</AssemblyName>
+    <UiAccess Condition="'$(UiAccess)' == ''">false</UiAccess>
+    <ApplicationManifest Condition="'$(UiAccess)' == 'true'">uiaccess.manifest</ApplicationManifest>
+    <ApplicationManifest Condition="'$(UiAccess)' != 'true'">dev.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Interop.UIAutomationClient" Version="10.19041.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "winsight"
+version = "0.2.0"
+description = "See and operate Windows apps through compact UI element lists instead of screenshots. An MCP server for AI agents."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "mcp>=1.10",  # structured_output= on @tool (1.10+); 2.x supported too
+    "uiautomation>=2.0.20",
+    "pillow>=10",
+]
+classifiers = [
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.9"]
+bench = ["anthropic>=2.12"]
+
+[project.scripts]
+winsight = "winsight.server:main"
+winsight-peek = "winsight.background:main"
+winsight-debug = "winsight.debug_trace:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle, import order, bugbear, simplifications, upgrades
+select = ["F", "E", "W", "I", "B", "SIM", "UP"]
+ignore = [
+    "E731",  # small lambdas as named callbacks read fine here
+    "SIM105",  # try/except/pass is clearer than contextlib.suppress in hot paths
+    "B008",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/winsight/ocr.py" = ["E501"]  # an embedded PowerShell script, kept as PowerShell lays it out
+"docs/knowledge-base/_build/*.py" = ["E501"]  # embedded CSS, HTML and page text, kept as written
+"bench/hard_bench.py" = ["E501"]  # task prompts and an embedded HTML form, kept as the agent reads them
