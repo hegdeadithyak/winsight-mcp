@@ -21,6 +21,16 @@ After an action, Winsight returns changed elements. For longer tasks, the agent 
 
 You need Windows 10/11, Python 3.10+ and an MCP client that can launch a local process. Use a normal signed-in desktop account.
 
+**One command, no clone** (needs [uv](https://docs.astral.sh/uv/): `winget install astral-sh.uv`). For Claude Code:
+
+```powershell
+claude mcp add --transport stdio --scope user winsight -- uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2
+```
+
+Codex, Claude Desktop, Cursor, VS Code, Gemini and others: [one-command setup for each client](INSTALL.md#one-command-no-clone).
+
+**Or install from a checkout:**
+
 ```powershell
 git clone https://github.com/hegdeadithyak/winsight-mcp.git
 cd winsight-mcp

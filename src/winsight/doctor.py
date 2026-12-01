@@ -15,6 +15,8 @@ import struct
 import sys
 from pathlib import Path
 
+from . import __version__
+
 
 def server_exe() -> str:
     """The winsight.exe next to this Python (the venv's Scripts folder)."""
@@ -30,14 +32,32 @@ def _json(obj) -> str:
     return json.dumps(obj, indent=2)
 
 
-def _clients(exe: str) -> dict[str, tuple[str, str]]:
-    """client -> (where it goes, what to put there)."""
-    fwd = exe.replace("\\", "/")
-    std = _json({"mcpServers": {"winsight": {"command": exe, "args": []}}})
+REPO = "https://github.com/hegdeadithyak/winsight-mcp"
+
+
+def uvx_launch(version: str = __version__) -> tuple[str, list[str]]:
+    """The no-install launcher: uv fetches this release from GitHub into a cached, isolated environment and
+    runs it, as `npx -y` does for Node packages. One plain argument, so no client CLI mistakes it for an
+    option of its own."""
+    return "uvx", [f"git+{REPO}@v{version}"]
+
+
+def _cmdline(command: str, args: list[str]) -> str:
+    """A command and its arguments as typed in PowerShell, quoting what needs it."""
+    parts = [command.replace("\\", "/"), *args]
+    return " ".join(f'"{p}"' if (" " in p or "\\" in p) else p for p in parts)
+
+
+def _clients(command: str, args: list[str], startup: int = 30) -> dict[str, tuple[str, str]]:
+    """client -> (where it goes, what to put there), for a server started as `command args...`."""
+    line = _cmdline(command, args)
+    entry = {"command": command, "args": args}
+    std = _json({"mcpServers": {"winsight": entry}})
+    toml_args = "args = [" + ", ".join(f"'{a}'" for a in args) + "]\n" if args else ""
     return {
         "claude-code": (
             "Run in PowerShell:",
-            f'claude mcp add --transport stdio --scope user winsight -- "{fwd}"',
+            f"claude mcp add --transport stdio --scope user winsight -- {line}",
         ),
         "claude-desktop": (
             r"%APPDATA%\Claude\claude_desktop_config.json (merge into mcpServers), "
@@ -46,7 +66,7 @@ def _clients(exe: str) -> dict[str, tuple[str, str]]:
         ),
         "codex": (
             r"Append to ~\.codex\config.toml (back it up first), then restart Codex:",
-            f"[mcp_servers.winsight]\ncommand = '{exe}'\nstartup_timeout_sec = 30\n"
+            f"[mcp_servers.winsight]\ncommand = '{command}'\n{toml_args}startup_timeout_sec = {startup}\n"
             "tool_timeout_sec = 900\n"
             "# lets Codex call winsight without asking each time; remove to approve calls yourself\n"
             'default_tools_approval_mode = "approve"',
@@ -54,17 +74,17 @@ def _clients(exe: str) -> dict[str, tuple[str, str]]:
         "cursor": (r"~\.cursor\mcp.json (all projects) or .cursor\mcp.json (one project):", std),
         "vscode": (
             r".vscode\mcp.json in the workspace (or run 'MCP: Add Server'):",
-            _json({"servers": {"winsight": {"type": "stdio", "command": exe, "args": []}}}),
+            _json({"servers": {"winsight": {"type": "stdio", **entry}}}),
         ),
         "copilot-cli": (
             r"~\.copilot\mcp-config.json (GitHub Copilot CLI):",
-            _json({"mcpServers": {"winsight": {"type": "stdio", "command": exe, "args": []}}}),
+            _json({"mcpServers": {"winsight": {"type": "stdio", **entry}}}),
         ),
         "gemini": (
             "Run in PowerShell (writes ~\\.gemini\\settings.json), then 'gemini trust' in your folder:",
-            f'gemini mcp add -s user winsight "{fwd}"',
+            f"gemini mcp add -s user winsight {line}",
         ),
-        "grok": ("Run in PowerShell:", f'grok mcp add winsight -- "{fwd}"'),
+        "grok": ("Run in PowerShell:", f"grok mcp add winsight -- {line}"),
         "cline": ("Cline: MCP Servers > Configure > Configure MCP Servers, merge into mcpServers:", std),
         "windsurf": (
             "Windsurf / Devin Desktop: its MCP config (Cascade > MCP > View raw config), "
@@ -73,32 +93,40 @@ def _clients(exe: str) -> dict[str, tuple[str, str]]:
         ),
         "zed": (
             "Zed settings (zed: open settings file), merge into context_servers:",
-            _json({"context_servers": {"winsight": {"command": exe, "args": []}}}),
+            _json({"context_servers": {"winsight": entry}}),
         ),
         "continue": (
             r".continue\mcpServers\winsight.yaml in the workspace (agent mode only):",
             "name: winsight\nversion: 0.0.1\nschema: v1\nmcpServers:\n"
-            f"  - name: winsight\n    type: stdio\n    command: '{exe}'\n",
+            f"  - name: winsight\n    type: stdio\n    command: '{command}'\n"
+            + (f"    args: [{', '.join(repr(a) for a in args)}]\n" if args else ""),
         ),
         "lmstudio": ("LM Studio: Program > Install > Edit mcp.json, merge into mcpServers:", std),
         "json": ("Any client with an mcpServers JSON file:", std),
         "http": (
             "Clients that only speak HTTP: start this, then connect to http://127.0.0.1:8765/mcp",
-            f'& "{exe}" --http 8765',
+            f"& {line} --http 8765",
         ),
     }
 
 
-def config(client: str | None) -> str:
-    """The MCP config to paste into a client (Claude Desktop, Cursor, ...), and where it goes."""
-    exe = server_exe()
-    clients = _clients(exe)
+def config(client: str | None, uvx: bool = False) -> str:
+    """The MCP config to paste into a client (Claude Desktop, Cursor, ...), and where it goes.
+
+    uvx=False points the client at this installation's winsight.exe. uvx=True gives the no-install
+    form (uv fetches and caches the release); its first start downloads and builds, so the startup
+    timeout is longer."""
+    clients = _clients(*uvx_launch(), startup=120) if uvx else _clients(server_exe(), [])
     if not client or client not in clients:
         names = ", ".join(clients)
         head = f"unknown client {client!r}. " if client else ""
-        return f"{head}Usage: winsight --config <client>\nClients: {names}"
+        return f"{head}Usage: winsight --config <client> [--uvx]\nClients: {names}"
     where, what = clients[client]
-    return f"{where}\n\n{what}\n"
+    note = (
+        "Needs uv on PATH (winget install astral-sh.uv). "
+        "The first start downloads; later starts are cached.\n\n"
+    )
+    return (note if uvx else "") + f"{where}\n\n{what}\n"
 
 
 def _ok(flag: bool) -> str:

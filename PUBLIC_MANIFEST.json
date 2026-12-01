@@ -83,6 +83,7 @@
     "tests/test_token_estimates.py",
     "tests/test_truth.py",
     "tests/test_typing_and_expect.py",
+    "tests/test_uvx_setup.py",
     "tests/test_worker_safety.py"
   ]
 }

@@ -7,6 +7,68 @@
 - Git and a local-process MCP client.
 - A normal user account. Basic setup does not need administrator rights.
 
+## One command (no clone)
+
+With [uv](https://docs.astral.sh/uv/) installed (`winget install astral-sh.uv`), your MCP client can start
+Winsight with one command. uv downloads the release into a cached, isolated environment the first time (this
+can take half a minute), then starts it from the cache. It is the Python counterpart of `npx -y`.
+
+The command is:
+
+```text
+uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2
+```
+
+**Claude Code**
+
+```powershell
+claude mcp add --transport stdio --scope user winsight -- uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2
+```
+
+**Codex** (append to `~\.codex\config.toml`, then restart Codex)
+
+```toml
+[mcp_servers.winsight]
+command = 'uvx'
+args = ['git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2']
+startup_timeout_sec = 120
+tool_timeout_sec = 900
+# lets Codex call winsight without asking each time; remove to approve calls yourself
+default_tools_approval_mode = "approve"
+```
+
+**Gemini CLI**
+
+```powershell
+gemini mcp add -s user winsight uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2
+```
+
+**Claude Desktop, Cursor, Cline, Windsurf, LM Studio and other `mcpServers` files**
+
+```json
+{
+  "mcpServers": {
+    "winsight": {
+      "command": "uvx",
+      "args": ["git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2"]
+    }
+  }
+}
+```
+
+Claude Desktop's file is `%APPDATA%\Claude\claude_desktop_config.json`; Cursor's is `~\.cursor\mcp.json`.
+VS Code uses `.vscode\mcp.json` with `"servers"` instead of `"mcpServers"` and `"type": "stdio"`. For any other
+client, this prints its exact entry without installing anything (clients: `claude-code`, `claude-desktop`,
+`codex`, `cursor`, `vscode`, `copilot-cli`, `gemini`, `grok`, `cline`, `windsurf`, `zed`, `continue`,
+`lmstudio`, `json`):
+
+```powershell
+uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2 --config vscode --uvx
+```
+
+To update, change the version in the command to a newer [release](https://github.com/hegdeadithyak/winsight-mcp/releases).
+This path does not install the optional native core for administrator windows.
+
 ## Install from source
 
 Run in PowerShell:

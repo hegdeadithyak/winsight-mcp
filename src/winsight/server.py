@@ -503,7 +503,8 @@ def main() -> None:
         from .doctor import config
 
         i = sys.argv.index("--config")
-        print(config(sys.argv[i + 1] if len(sys.argv) > i + 1 else None))
+        client = sys.argv[i + 1] if len(sys.argv) > i + 1 and not sys.argv[i + 1].startswith("--") else None
+        print(config(client, uvx="--uvx" in sys.argv))
         return
     if "--version" in sys.argv:
         print(f"winsight {__version__}")

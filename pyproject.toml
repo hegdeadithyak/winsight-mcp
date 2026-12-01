@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "winsight"
-version = "0.2.1"
+version = "0.2.2"
 description = "See and operate Windows apps through compact UI element lists instead of screenshots. An MCP server for AI agents."
 readme = "README.md"
 requires-python = ">=3.10"
