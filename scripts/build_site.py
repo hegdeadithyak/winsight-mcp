@@ -14,14 +14,18 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 import shutil
+import subprocess
+from datetime import date
 from pathlib import Path
 
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/hegdeadithyak/winsight-mcp"
+SITE = "https://hegdeadithyak.github.io/winsight-mcp/"
 MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
 
 # Navigation: (section, [(title, source path)]). Every page of the site is listed here.
@@ -136,8 +140,19 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · Winsight</title>
-<meta name="description" content="Winsight: a local MCP server that lets AI agents operate Windows apps through UI Automation, with verified results.">
+<title>{page_title}</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="{canonical}">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="Winsight">
+<meta property="og:title" content="{page_title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{canonical}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{page_title}">
+<meta name="twitter:description" content="{description}">
+<script type="application/ld+json">{jsonld}</script>
 <style>
 :root {{ --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --soft:#f6f8fa; --link:#0969da; --accent:#0969da; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#30363d; --soft:#161b22; --link:#4493f8; --accent:#4493f8; }} }}
@@ -195,18 +210,124 @@ mermaid.initialize({{ startOnLoad: true, theme: dark ? "dark" : "default", secur
 """
 
 
+# ----- search engines and link previews ---------------------------------------------------------------
+
+HOME_TITLE = "Winsight: Windows desktop automation MCP server for AI agents"
+HOME_DESCRIPTION = (
+    "Free, open-source MCP server that lets AI agents like Claude and Codex operate Windows apps through "
+    "UI Automation instead of screenshots."
+)
+
+
+def canonical(src: str) -> str:
+    """The page's one public address. A folder's index is addressed as the folder."""
+    path = out_path(src)
+    return SITE + (path[: -len("index.html")] if path.endswith("index.html") else path)
+
+
+def description(body: str, limit: int = 158) -> str:
+    """A search-result description: the page's first real paragraph, cut at a word boundary."""
+    for para in re.findall(r"<p>(.*?)</p>", body, re.S):
+        text = " ".join(html.unescape(re.sub(r"<[^>]+>", "", para)).split())
+        if len(text) >= 60:
+            if len(text) > limit:
+                text = text[: limit - 1].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
+            return text
+    return HOME_DESCRIPTION
+
+
+def page_title(title: str, src: str) -> str:
+    """Unique, descriptive titles: what the page is, then what Winsight is."""
+    if src == "README.md":
+        return HOME_TITLE
+    return f"{title} · Winsight, Windows MCP server"
+
+
+def structured_data(src: str, title: str, desc: str, version: str) -> str:
+    """schema.org data: the app itself on the home page, a technical article elsewhere."""
+    if src == "README.md":
+        data = {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": "Winsight",
+            "description": HOME_DESCRIPTION,
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Windows 10, Windows 11",
+            "softwareVersion": version,
+            "license": "https://opensource.org/licenses/MIT",
+            "url": SITE,
+            "codeRepository": REPO,
+            "downloadUrl": f"{REPO}/releases",
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "author": {
+                "@type": "Person",
+                "name": "Adithya Hegde Kota",
+                "url": "https://github.com/hegdeadithyak",
+            },
+        }
+    else:
+        data = {
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            "headline": title,
+            "description": desc,
+            "url": canonical(src),
+            "isPartOf": {"@type": "WebSite", "name": "Winsight", "url": SITE},
+            "about": {"@type": "SoftwareApplication", "name": "Winsight", "url": SITE},
+        }
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
+def last_modified(src: str) -> str:
+    """When a page's source last changed, from git; today's date if git can't say."""
+    try:
+        out = subprocess.run(
+            ["git", "log", "-1", "--format=%cs", "--", src],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        if out:
+            return out
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return date.today().isoformat()
+
+
+def sitemap() -> str:
+    urls = "\n".join(
+        f"  <url><loc>{canonical(src)}</loc><lastmod>{last_modified(src)}</lastmod></url>" for src in PAGES
+    )
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n'
+
+
+def version() -> str:
+    match = re.search(
+        r'^version\s*=\s*"([^"]+)"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M
+    )
+    return match.group(1) if match else ""
+
+
 def build(out: Path) -> int:
     if out.exists():
         shutil.rmtree(out)
+    ver = version()
     for src in PAGES:
         title, body = render(src)
+        desc = HOME_DESCRIPTION if src == "README.md" else description(body)
         dest = out / out_path(src)
         dest.parent.mkdir(parents=True, exist_ok=True)
         here = Path(out_path(src)).parent
         root = "../" * len(here.parts) if str(here) != "." else ""
+        full_title = page_title(title, src)
         dest.write_text(
             PAGE.format(
-                title=html.escape(title),
+                page_title=html.escape(full_title),
+                description=html.escape(desc),
+                canonical=canonical(src),
+                og_type="website" if src == "README.md" else "article",
+                jsonld=structured_data(src, title, desc, ver),
                 root=root,
                 nav=nav_html(src),
                 body=body,
@@ -217,6 +338,10 @@ def build(out: Path) -> int:
             encoding="utf-8",
         )
     (out / ".nojekyll").write_text("", encoding="utf-8")  # serve the files as they are
+    (out / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
+    (out / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8"
+    )
     return len(PAGES)
 
 
