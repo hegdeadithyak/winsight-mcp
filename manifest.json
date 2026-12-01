@@ -13,8 +13,8 @@
     "type": "git",
     "url": "https://github.com/hegdeadithyak/winsight-mcp"
   },
-  "homepage": "https://github.com/hegdeadithyak/winsight-mcp",
-  "documentation": "https://github.com/hegdeadithyak/winsight-mcp/blob/main/docs/usage.md",
+  "homepage": "https://hegdeadithyak.github.io/winsight-mcp/",
+  "documentation": "https://hegdeadithyak.github.io/winsight-mcp/docs/usage.html",
   "support": "https://github.com/hegdeadithyak/winsight-mcp/issues",
   "server": {
     "type": "uv",
