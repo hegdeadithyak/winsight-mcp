@@ -3,7 +3,7 @@
   "name": "io.github.hegdeadithyak/winsight-mcp",
   "title": "Winsight",
   "description": "Operate Windows apps through compact UI Automation element lists instead of screenshots.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "repository": {
     "url": "https://github.com/hegdeadithyak/winsight-mcp",
     "source": "github"
@@ -12,8 +12,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/hegdeadithyak/winsight-mcp/releases/download/v0.2.2/winsight-mcp-0.2.2.mcpb",
-      "version": "0.2.2",
+      "identifier": "https://github.com/hegdeadithyak/winsight-mcp/releases/download/v0.2.3/winsight-mcp-0.2.3.mcpb",
+      "version": "0.2.3",
       "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
       "transport": {
         "type": "stdio"

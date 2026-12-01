@@ -16,13 +16,13 @@ can take half a minute), then starts it from the cache. It is the Python counter
 The command is:
 
 ```text
-uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2
+uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.3
 ```
 
 **Claude Code**
 
 ```powershell
-claude mcp add --transport stdio --scope user winsight -- uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2
+claude mcp add --transport stdio --scope user winsight -- uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.3
 ```
 
 **Codex** (append to `~\.codex\config.toml`, then restart Codex)
@@ -30,7 +30,7 @@ claude mcp add --transport stdio --scope user winsight -- uvx git+https://github
 ```toml
 [mcp_servers.winsight]
 command = 'uvx'
-args = ['git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2']
+args = ['git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.3']
 startup_timeout_sec = 120
 tool_timeout_sec = 900
 # lets Codex call winsight without asking each time; remove to approve calls yourself
@@ -40,7 +40,7 @@ default_tools_approval_mode = "approve"
 **Gemini CLI**
 
 ```powershell
-gemini mcp add -s user winsight uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2
+gemini mcp add -s user winsight uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.3
 ```
 
 **Claude Desktop, Cursor, Cline, Windsurf, LM Studio and other `mcpServers` files**
@@ -50,7 +50,7 @@ gemini mcp add -s user winsight uvx git+https://github.com/hegdeadithyak/winsigh
   "mcpServers": {
     "winsight": {
       "command": "uvx",
-      "args": ["git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2"]
+      "args": ["git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.3"]
     }
   }
 }
@@ -63,7 +63,7 @@ client, this prints its exact entry without installing anything (clients: `claud
 `lmstudio`, `json`):
 
 ```powershell
-uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.2 --config vscode --uvx
+uvx git+https://github.com/hegdeadithyak/winsight-mcp@v0.2.3 --config vscode --uvx
 ```
 
 To update, change the version in the command to a newer [release](https://github.com/hegdeadithyak/winsight-mcp/releases).
