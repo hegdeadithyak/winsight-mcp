@@ -6,6 +6,8 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)](pyproject.toml)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+[![Winsight MCP server](https://mcprush.com/badge/hegdeadithyak-winsight-mcp/card.svg)](https://mcprush.com/to/hegdeadithyak-winsight-mcp?ref=badge)
+
 Winsight is a local Model Context Protocol (MCP) server. It lets an AI agent inspect and operate Windows apps through Windows UI Automation, the accessibility interface used by screen readers. Instead of identifying every button from an image, the agent receives controls it can address directly:
 
 ```text

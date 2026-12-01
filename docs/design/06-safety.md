@@ -34,6 +34,14 @@ flowchart LR
 Typing into a terminal is restricted because typed text there runs as a command. An agent can still click a
 terminal's buttons.
 
+**Each tool declares what it can do,** through MCP tool annotations, so a client can decide which calls need the
+user's approval. The ten tools that only look (`list_windows`, `snapshot`, `find`, `read`, `ocr`, `screenshot`,
+and the four that read Winsight's own memory) are marked read-only. The nine that act on apps (`act`, `run`,
+`run_route`, `run_recipe`, `click_at`, `key`, `type_text`, `window`, `launch`) are marked as possibly
+destructive and as reaching beyond the machine, because a click or a keystroke can send a message or delete a
+file. Tools that only open and close menus, or change only Winsight's own saved data, are marked accordingly. A
+test keeps every tool declared and stops any acting tool from being marked read-only.
+
 ## Administrator windows without administrator rights
 
 Reaching protected windows normally means running elevated, which hands a process the whole machine. Winsight's
