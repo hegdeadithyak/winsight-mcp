@@ -5,6 +5,7 @@
 [![Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D6)](INSTALL.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB)](pyproject.toml)
 [![MIT License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![M8ven Score](https://m8ven.ai/badge/mcp/hegdeadithyak-winsight-mcp-ap77qq?v=c7dedd924065208606001ea049ef8c94)](https://m8ven.ai/mcp/hegdeadithyak-winsight-mcp-ap77qq?s=readme)
 
 [![Winsight MCP server](https://mcprush.com/badge/hegdeadithyak-winsight-mcp/card.svg)](https://mcprush.com/to/hegdeadithyak-winsight-mcp?ref=badge)
 
